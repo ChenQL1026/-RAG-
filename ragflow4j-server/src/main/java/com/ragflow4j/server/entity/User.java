@@ -5,6 +5,9 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -17,6 +20,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "users")
 public class User {
@@ -71,12 +75,14 @@ public class User {
     /**
      * 用户拥有的知识库
      */
+    @JsonIgnore
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Knowledge> ownedKnowledgeBases = new HashSet<>();
     
     /**
      * 用户有权访问的知识库
      */
+    @JsonIgnore
     @ManyToMany(mappedBy = "authorizedUsers", fetch = FetchType.LAZY)
     private Set<Knowledge> accessibleKnowledgeBases = new HashSet<>();
 

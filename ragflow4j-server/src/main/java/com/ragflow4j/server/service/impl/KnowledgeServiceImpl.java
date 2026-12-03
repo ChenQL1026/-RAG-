@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * 知识库管理服务实现类
@@ -92,7 +91,7 @@ public class KnowledgeServiceImpl implements KnowledgeService {
     }
     
     @Override
-    public void authorizeUser(Long knowledgeBaseId, UUID userId) {
+    public void authorizeUser(Long knowledgeBaseId, Long userId) {
         Optional<Knowledge> knowledgeOpt = knowledgeRepository.findById(knowledgeBaseId);
         Optional<User> userOpt = userRepository.findById(userId);
         
@@ -107,7 +106,7 @@ public class KnowledgeServiceImpl implements KnowledgeService {
     }
     
     @Override
-    public void revokeUserAuthorization(Long knowledgeBaseId, UUID userId) {
+    public void revokeUserAuthorization(Long knowledgeBaseId, Long userId) {
         Optional<Knowledge> knowledgeOpt = knowledgeRepository.findById(knowledgeBaseId);
         Optional<User> userOpt = userRepository.findById(userId);
         

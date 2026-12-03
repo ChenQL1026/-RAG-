@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * 文档管理服务实现类
@@ -34,7 +33,7 @@ public class DocumentServiceImpl implements DocumentService {
     
     @Override
     @Transactional(readOnly = true)
-    public Optional<Document> findDocumentById(UUID id) {
+    public Optional<Document> findDocumentById(Long id) {
         return documentRepository.findById(id);
     }
     
@@ -57,12 +56,12 @@ public class DocumentServiceImpl implements DocumentService {
     }
     
     @Override
-    public void deleteDocument(UUID id) {
+    public void deleteDocument(Long id) {
         documentRepository.deleteById(id);
     }
     
     @Override
-    public Document updateDocument(UUID id, Document document) {
+    public Document updateDocument(Long id, Document document) {
         Optional<Document> existingDocument = documentRepository.findById(id);
         if (existingDocument.isPresent()) {
             Document updatedDocument = existingDocument.get();

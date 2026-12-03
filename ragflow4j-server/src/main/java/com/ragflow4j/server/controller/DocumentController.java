@@ -15,9 +15,6 @@ import com.ragflow4j.core.splitter.SplitterFactory;
 import com.ragflow4j.core.vectorstore.VectorStore;
 import com.ragflow4j.core.vectorstore.SearchResult;
 import com.ragflow4j.core.embedding.DocumentEmbedding;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -50,7 +47,6 @@ import java.util.concurrent.CompletableFuture;
  */
 @RestController
 @RequestMapping("/knowledge")
-@Api(tags = "知识管理", description = "知识库文档管理接口")
 public class DocumentController {
 
     private final DocumentService documentService;
@@ -72,53 +68,47 @@ public class DocumentController {
     }
     
     @PostMapping("/documents")
-    @ApiOperation("创建新文档")
     public ResponseEntity<Document> createDocument(
-            @ApiParam("文档信息") @Valid @RequestBody Document document) {
+            @Valid @RequestBody Document document) {
         Document savedDocument = documentService.saveDocument(document);
         return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
     }
     
     @GetMapping("/documents/{id}")
-    @ApiOperation("根据ID获取文档")
     public ResponseEntity<Document> getDocumentById(
-            @ApiParam("文档ID") @PathVariable UUID id) {
+            @PathVariable Long id) {
         return documentService.findDocumentById(id)
                 .map(document -> new ResponseEntity<>(document, HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
     
     @GetMapping("/documents")
-    @ApiOperation("获取所有文档（分页）")
     public ResponseEntity<Page<Document>> getAllDocuments(
-            @ApiParam("页码") @RequestParam(defaultValue = "0") int page,
-            @ApiParam("每页大小") @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
         PageRequest pageRequest = PageRequest.of(page, size, Sort.by("createdAt").descending());
         Page<Document> documents = documentService.getAllDocuments(pageRequest);
         return new ResponseEntity<>(documents, HttpStatus.OK);
     }
     
     @GetMapping("/documents/type/{documentType}")
-    @ApiOperation("根据文档类型获取文档")
     public ResponseEntity<List<Document>> getDocumentsByType(
-            @ApiParam("文档类型") @PathVariable String documentType) {
+            @PathVariable String documentType) {
         List<Document> documents = documentService.findDocumentsByType(documentType);
         return new ResponseEntity<>(documents, HttpStatus.OK);
     }
     
     @GetMapping("/documents/search")
-    @ApiOperation("根据标题关键词搜索文档")
     public ResponseEntity<List<Document>> searchDocumentsByTitle(
-            @ApiParam("标题关键词") @RequestParam String keyword) {
+            @RequestParam String keyword) {
         List<Document> documents = documentService.searchDocumentsByTitle(keyword);
         return new ResponseEntity<>(documents, HttpStatus.OK);
     }
     
     @PutMapping("/documents/{id}")
-    @ApiOperation("更新文档")
     public ResponseEntity<Document> updateDocument(
-            @ApiParam("文档ID") @PathVariable UUID id,
-            @ApiParam("更新的文档信息") @Valid @RequestBody Document document) {
+            @PathVariable Long id,
+            @Valid @RequestBody Document document) {
         try {
             Document updatedDocument = documentService.updateDocument(id, document);
             return new ResponseEntity<>(updatedDocument, HttpStatus.OK);
@@ -128,28 +118,25 @@ public class DocumentController {
     }
     
     @DeleteMapping("/documents/{id}")
-    @ApiOperation("删除文档")
     public ResponseEntity<Void> deleteDocument(
-            @ApiParam("文档ID") @PathVariable UUID id) {
+            @PathVariable Long id) {
                 documentService.deleteDocument(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
     
     @GetMapping("/documents/vector/{vectorId}")
-    @ApiOperation("根据向量ID获取文档")
     public ResponseEntity<Document> getDocumentByVectorId(
-            @ApiParam("向量ID") @PathVariable String vectorId) {
+            @PathVariable String vectorId) {
         return documentService.findDocumentByVectorId(vectorId)
                 .map(document -> new ResponseEntity<>(document, HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
     
     @PostMapping("/documents/upload")
-    @ApiOperation("上传文档到知识库")
     public ResponseEntity<Document> uploadDocument(
-            @ApiParam("文件") @RequestParam("file") MultipartFile file,
-            @ApiParam("知识库ID") @RequestParam("knowledgeBaseId") Long knowledgeBaseId,
-            @ApiParam("文档类型") @RequestParam("documentType") String documentType) {
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("knowledgeBaseId") Long knowledgeBaseId,
+            @RequestParam("documentType") String documentType) {
         try {
             // 保存文件到本地存储
             String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
@@ -162,13 +149,16 @@ public class DocumentController {
             document.setDocumentType(documentType);
             document.setFilePath(targetLocation.toString());
             document.setFileSize(file.getSize());
-            document.setMimeType(file.getContentType());
+            document.setMimeType(resolveMimeType(documentType));
             document.setProcessStatus(DocumentProcessStatus.UPLOADED);
             
             // 关联到知识库
             Knowledge knowledge = knowledgeService.findKnowledgeById(knowledgeBaseId)
                     .orElseThrow(() -> new RuntimeException("Knowledge base not found with id: " + knowledgeBaseId));
             document.setKnowledge(knowledge);
+            document.setFileName(file.getOriginalFilename());
+            document.setFileType(documentType);
+            document.setCreatedBy(knowledge.getOwner());
             
             // 保存文档
             Document savedDocument = documentService.saveDocument(document);
@@ -183,8 +173,7 @@ public class DocumentController {
     }
     
     @GetMapping("/documents/download/{id}")
-    @ApiOperation("下载文档")
-    public ResponseEntity<Resource> downloadDocument(@ApiParam("文档ID") @PathVariable UUID id) {
+    public ResponseEntity<Resource> downloadDocument(@PathVariable Long id) {
         try {
             Optional<Document> documentOpt = documentService.findDocumentById(id);
             if (!documentOpt.isPresent()) {
@@ -209,9 +198,8 @@ public class DocumentController {
     }
     
     @GetMapping("/documents/{id}/status")
-    @ApiOperation("获取文档处理状态")
     public ResponseEntity<DocumentProcessStatus> getDocumentProcessStatus(
-            @ApiParam("文档ID") @PathVariable UUID id) {
+            @PathVariable Long id) {
         return documentService.findDocumentById(id)
                 .map(document -> new ResponseEntity<>(document.getProcessStatus(), HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
@@ -250,7 +238,7 @@ public class DocumentController {
                 document.setProcessStatus(DocumentProcessStatus.SPLITTING);
                 documentService.saveDocument(document);
                 
-                DocumentSplitter splitter = SplitterFactory.getSplitter(document.getDocumentType());
+                DocumentSplitter splitter = SplitterFactory.getSplitter(document.getMimeType());
                 List<String> chunks = splitter.split(content);
                 
                 document.setProcessStatus(DocumentProcessStatus.SPLIT);
@@ -306,5 +294,28 @@ public class DocumentController {
                 documentService.saveDocument(document);
             }
         });
+    }
+
+    /**
+     * 根据文档类型推断对应的 MIME 类型，供解析器/切分器工厂匹配使用。
+     */
+    private String resolveMimeType(String documentType) {
+        if (documentType == null) {
+            return "text/plain";
+        }
+        switch (documentType.trim().toLowerCase()) {
+            case "txt":
+            case "text":
+            case "log":
+                return "text/plain";
+            case "md":
+            case "markdown":
+                return "text/markdown";
+            case "html":
+            case "htm":
+                return "text/html";
+            default:
+                return "text/plain";
+        }
     }
 }

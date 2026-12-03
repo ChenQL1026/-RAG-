@@ -5,7 +5,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * 用户管理服务接口
@@ -27,7 +26,7 @@ public interface UserService {
      * @param id 用户ID
      * @return 用户对象（可能为空）
      */
-    Optional<User> findById(UUID id);
+    Optional<User> findById(Long id);
     
     /**
      * 根据用户名查找用户
@@ -58,7 +57,7 @@ public interface UserService {
      * 
      * @param id 用户ID
      */
-    void deleteUser(UUID id);
+    void deleteUser(Long id);
     
     /**
      * 更新用户
@@ -67,7 +66,7 @@ public interface UserService {
      * @param user 更新的用户内容
      * @return 更新后的用户对象
      */
-    User updateUser(UUID id, User user);
+    User updateUser(Long id, User user);
     
     /**
      * 检查用户名是否存在

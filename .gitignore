@@ -19,3 +19,6 @@ ragflow4j-note/
 
 # Mac OS
 .DS_Store
+
+# 本地运行时产生的文件
+uploads/

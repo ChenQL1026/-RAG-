@@ -5,6 +5,9 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -17,6 +20,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "knowledge_bases")
 public class Knowledge {
@@ -79,6 +83,12 @@ public class Knowledge {
         if (chunkOverlap == null) {
             chunkOverlap = 200;
         }
+        if (status == null) {
+            status = KnowledgeBaseStatus.ACTIVE;
+        }
+        if (embeddingModel == null || embeddingModel.trim().isEmpty()) {
+            embeddingModel = "default-model";
+        }
     }
 
     @PreUpdate
@@ -107,6 +117,7 @@ public class Knowledge {
     /**
      * 知识库中的文档
      */
+    @JsonIgnore
     @OneToMany(mappedBy = "knowledge", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Document> documents = new HashSet<>();
     

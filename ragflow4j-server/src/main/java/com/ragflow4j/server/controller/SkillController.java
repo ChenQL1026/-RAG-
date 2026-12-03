@@ -2,9 +2,6 @@ package com.ragflow4j.server.controller;
 
 import com.ragflow4j.server.dto.SkillDTO;
 import com.ragflow4j.server.service.SkillService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,8 +18,7 @@ import java.util.List;
  * 提供技能的RESTful API接口
  */
 @RestController
-@RequestMapping("/api/skills")
-@Api(tags = "技能管理", description = "技能管理接口")
+@RequestMapping("/skills")
 public class SkillController {
 
     private final SkillService skillService;
@@ -33,17 +29,15 @@ public class SkillController {
     }
 
     @PostMapping
-    @ApiOperation("创建新技能")
     public ResponseEntity<SkillDTO> createSkill(
-            @ApiParam("技能信息") @Valid @RequestBody SkillDTO skillDTO) {
+            @Valid @RequestBody SkillDTO skillDTO) {
         SkillDTO savedSkill = skillService.createSkill(skillDTO);
         return new ResponseEntity<>(savedSkill, HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
-    @ApiOperation("根据ID获取技能")
     public ResponseEntity<SkillDTO> getSkillById(
-            @ApiParam("技能ID") @PathVariable Long id) {
+            @PathVariable Long id) {
         try {
             SkillDTO skill = skillService.getSkill(id);
             return new ResponseEntity<>(skill, HttpStatus.OK);
@@ -53,25 +47,22 @@ public class SkillController {
     }
 
     @GetMapping
-    @ApiOperation("获取所有技能")
     public ResponseEntity<List<SkillDTO>> getAllSkills() {
         List<SkillDTO> skills = skillService.getAllSkills();
         return new ResponseEntity<>(skills, HttpStatus.OK);
     }
 
     @GetMapping("/search")
-    @ApiOperation("根据名称关键词搜索技能")
     public ResponseEntity<List<SkillDTO>> searchSkillsByName(
-            @ApiParam("名称关键词") @RequestParam String keyword) {
+            @RequestParam String keyword) {
         List<SkillDTO> skills = skillService.searchSkillsByName(keyword);
         return new ResponseEntity<>(skills, HttpStatus.OK);
     }
 
     @PutMapping("/{id}")
-    @ApiOperation("更新技能")
     public ResponseEntity<SkillDTO> updateSkill(
-            @ApiParam("技能ID") @PathVariable Long id,
-            @ApiParam("更新的技能信息") @Valid @RequestBody SkillDTO skillDTO) {
+            @PathVariable Long id,
+            @Valid @RequestBody SkillDTO skillDTO) {
         try {
             SkillDTO updatedSkill = skillService.updateSkill(id, skillDTO);
             return new ResponseEntity<>(updatedSkill, HttpStatus.OK);
@@ -81,9 +72,8 @@ public class SkillController {
     }
 
     @DeleteMapping("/{id}")
-    @ApiOperation("删除技能")
     public ResponseEntity<Void> deleteSkill(
-            @ApiParam("技能ID") @PathVariable Long id) {
+            @PathVariable Long id) {
         skillService.deleteSkill(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }

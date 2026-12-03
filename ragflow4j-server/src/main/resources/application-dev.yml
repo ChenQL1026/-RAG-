@@ -10,7 +10,8 @@ spring:
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
-      ddl-auto: none
+      # 按实体类自动建表（原 schema.sql 已过时，与实体不一致导致 500）
+      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
@@ -21,8 +22,7 @@ spring:
       path: /h2-console
   sql:
     init:
-      mode: always
-      schema-locations: classpath:schema.sql
+      mode: never
 
 # Milvus配置
 milvus:

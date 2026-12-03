@@ -6,7 +6,6 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * 文档管理服务接口
@@ -28,7 +27,7 @@ public interface DocumentService {
      * @param id 文档ID
      * @return 文档对象（可能为空）
      */
-    Optional<Document> findDocumentById(UUID id);
+    Optional<Document> findDocumentById(Long id);
     
     /**
      * 根据文档类型查找文档
@@ -59,7 +58,7 @@ public interface DocumentService {
      * 
      * @param id 文档ID
      */
-    void deleteDocument(UUID id);
+    void deleteDocument(Long id);
     
     /**
      * 更新文档
@@ -68,7 +67,7 @@ public interface DocumentService {
      * @param document 更新的文档内容
      * @return 更新后的文档对象
      */
-    Document updateDocument(UUID id, Document document);
+    Document updateDocument(Long id, Document document);
     
     /**
      * 根据向量ID查找文档

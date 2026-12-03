@@ -7,7 +7,6 @@ import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * 知识库管理服务接口
@@ -93,7 +92,7 @@ public interface KnowledgeService {
      * @param knowledgeBaseId 知识库ID
      * @param userId 用户ID
      */
-    void authorizeUser(Long knowledgeBaseId, UUID userId);
+    void authorizeUser(Long knowledgeBaseId, Long userId);
     
     /**
      * 撤销用户访问知识库的权限
@@ -101,5 +100,5 @@ public interface KnowledgeService {
      * @param knowledgeBaseId 知识库ID
      * @param userId 用户ID
      */
-    void revokeUserAuthorization(Long knowledgeBaseId, UUID userId);
+    void revokeUserAuthorization(Long knowledgeBaseId, Long userId);
 }
